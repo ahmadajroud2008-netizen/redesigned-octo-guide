@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>AXE GALLERY</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js"></script>
+
+<style>
+body { background:#0f0f0f; color:white; text-align:center; font-family:Arial; }
+
+input,button {
+    padding:10px;
+    margin:5px;
+    border-radius:10px;
+    border:none;
+}
+
+button {
+    background:#00ffcc;
+    cursor:pointer;
+}
+
+#adminPanel { display:none; }
+
+.gallery {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+img {
+    width:200px;
+    margin:10px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📸 AXE GALLERY</h1>
+
+<!-- تسجيل الدخول -->
+<div id="loginBox">
+    <input type="email" id="email" placeholder="Email"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()">دخول (Admin)</button>
+</div>
+
+<!-- لوحة التحكم -->
+<div id="adminPanel">
+    <h2>رفع الصور</h2>
+    <input type="file" id="file">
+    <button onclick="upload()">رفع</button>
+</div>
+
+<!-- عرض الصور -->
+<h2>📷 الصور</h2>
+<div class="gallery" id="gallery"></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "ضع_هنا",
+  authDomain: "ضع_هنا",
+  projectId: "ضع_هنا",
+  storageBucket: "ضع_هنا",
+  appId: "ضع_هنا"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+// تسجيل الدخول
+function login(){
+    let email = document.getElementById("email").value;
+    let pass = document.getElementById("password").value;
+
+    firebase.auth().signInWithEmailAndPassword(email, pass)
+    .then(()=>{
+        document.getElementById("adminPanel").style.display="block";
+        alert("تم تسجيل الدخول!");
+    })
+    .catch(()=>alert("خطأ"));
+}
+
+// رفع الصور
+function upload(){
+    let file = document.getElementById("file").files[0];
+    let ref = firebase.storage().ref("images/" + file.name);
+
+    ref.put(file).then(()=>{
+        ref.getDownloadURL().then(url=>{
+            showImage(url);
+        });
+    });
+}
+
+// عرض الصور
+function showImage(url){
+    let img = document.createElement("img");
+    img.src = url;
+    document.getElementById("gallery").appendChild(img);
+}
+
+// تحميل كل الصور تلقائياً
+function loadImages(){
+    let listRef = firebase.storage().ref("images/");
+
+    listRef.listAll().then(res=>{
+        res.items.forEach(item=>{
+            item.getDownloadURL().then(url=>{
+                showImage(url);
+            });
+        });
+    });
+}
+
+loadImages();
+</script>
+
+</body>
+</html>
